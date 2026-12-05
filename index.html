@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Betrothal Invitation</title>
+  <meta name="description" content="With grateful hearts, you are invited to the Betrothal of Aleena with Sajin" />
+  <meta property="og:title" content="Aleena with Sajin · Betrothal Invitation" />
+  <meta property="og:description" content="Saturday, 2 January 2027 · CSI Parish Hall, Codacal" />
+  <meta property="og:image" content="assets/preview.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#E6DDCD" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="locked">
+
+  <!-- Paper edge filters -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="deckle" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+  <!-- ============ ENVELOPE ============ -->
+  <div id="intro" class="intro" role="dialog" aria-label="Open the invitation">
+    <div class="envelope" id="envelope">
+      <div class="env-inside"></div>
+      <div class="env-card">
+        <p class="ec-small">you are invited to the betrothal of</p>
+        <p class="ec-name" data-f="bride.name"></p>
+        <p class="ec-with">with</p>
+        <p class="ec-name" data-f="groom.name"></p>
+      </div>
+      <div class="env-pocket">
+        <svg class="env-folds" viewBox="0 0 100 66" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 66 L50 30 L100 66" />
+        </svg>
+        <p class="env-to">to you &amp; your family</p>
+        <div class="stamp" aria-hidden="true">
+          <div class="stamp-art">
+            <svg viewBox="0 0 40 48"><path d="M20 8 L20 38 M12 17 L28 17" /><path d="M6 44 C 14 38, 26 38, 34 44" /></svg>
+            <span>KERALA</span>
+          </div>
+        </div>
+        <svg class="postmark" viewBox="0 0 160 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="24" /><circle cx="30" cy="30" r="18" />
+          <text x="30" y="28" text-anchor="middle">CODACAL</text>
+          <text x="30" y="38" text-anchor="middle" id="pmDate"></text>
+          <path d="M60 18 q 12 -6 24 0 t 24 0 t 24 0 t 24 0" /><path d="M60 30 q 12 -6 24 0 t 24 0 t 24 0 t 24 0" /><path d="M60 42 q 12 -6 24 0 t 24 0 t 24 0 t 24 0" />
+        </svg>
+      </div>
+      <div class="env-flap"><div class="flap-face flap-out"></div><div class="flap-face flap-in"></div></div>
+      <button class="seal" id="openBtn" aria-label="Break the seal and open the invitation">
+        <span class="half l"><i class="seal-mark"></i></span>
+        <span class="half r"><i class="seal-mark"></i></span>
+      </button>
+    </div>
+    <p class="hint">
+      <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M6 34 C 16 10, 34 6, 52 8" /><path d="M44 3 L53 8 L45 15" /></svg>
+      break the seal
+    </p>
+  </div>
+
+  <button id="musicBtn" class="music-btn" aria-label="Play or pause music" hidden>
+    <span></span><span></span><span></span><span></span>
+  </button>
+  <audio id="bgm" loop preload="none"></audio>
+
+  <main id="site">
+
+    <!-- ============ MAIN CARD ============ -->
+    <section class="scene hero">
+      <article class="card main-card" style="--r:-0.6deg">
+        <div class="sprig tl draw" id="sprigTL" aria-hidden="true"></div>
+        <div class="sprig br draw" id="sprigBR" aria-hidden="true"></div>
+        <div class="zari top" aria-hidden="true"></div>
+
+        <svg class="cross draw" viewBox="0 0 40 64" aria-hidden="true">
+          <path pathLength="1" style="--d:.2s" d="M20.5 3 C 20 20, 20.8 40, 20.2 61" />
+          <path pathLength="1" style="--d:.7s" d="M7 19 C 16 18.2, 25 18.6, 33.5 18" />
+        </svg>
+
+        <p class="verse seq" style="--s:1"><em id="verseText"></em><span id="verseRef"></span></p>
+        <p class="hosts seq" style="--s:2" id="hosts"></p>
+        <p class="hosts-addr seq" style="--s:2" id="hostsAddr"></p>
+        <p class="invite seq" style="--s:3" id="inviteText"></p>
+
+        <h1 class="names">
+          <span class="nm write" data-f="bride.name"></span>
+          <span class="with seq" style="--s:5">with</span>
+          <span class="nm write w2" data-f="groom.name"></span>
+        </h1>
+
+        <p class="groom-parents seq" style="--s:7" id="groomParents"></p>
+        <p class="groom-home seq" style="--s:7" id="groomHome"></p>
+
+        <div class="dateline seq" style="--s:8">
+          <span class="dl-day" id="dlDay"></span>
+          <span class="dl-num"><small>on</small><b id="dlNum"></b></span>
+          <span class="dl-month" id="dlMonth"></span>
+        </div>
+        <p class="venue-line seq" style="--s:9" id="venueLine"></p>
+
+        <div class="zari bottom" aria-hidden="true"></div>
+      </article>
+
+      <a href="#save" class="scroll-hint" aria-label="Scroll down">
+        scroll gently
+        <svg viewBox="0 0 30 40" aria-hidden="true"><path d="M15 3 C 13 14, 17 24, 15 35" /><path d="M8 28 L15 36 L22 28" /></svg>
+      </a>
+    </section>
+
+    <!-- ============ SAVE THE DATE ============ -->
+    <section class="scene" id="save">
+      <h2 class="note reveal">save the date<svg viewBox="0 0 160 14" aria-hidden="true"><path pathLength="1" d="M3 9 C 40 3, 90 12, 157 5" /></svg></h2>
+      <article class="card cal-card reveal" style="--r:1.1deg">
+        <div class="sprig corner draw" id="sprigCal" aria-hidden="true"></div>
+        <p class="month"><span id="calMonth"></span> <small id="calYear"></small></p>
+        <div class="cal" id="cal"></div>
+        <ul class="legend" id="legend"></ul>
+        <div class="count" id="count">
+          <div><b data-u="d">0</b><span>days</span></div>
+          <div><b data-u="h">0</b><span>hours</span></div>
+          <div><b data-u="m">0</b><span>minutes</span></div>
+          <div><b data-u="s">0</b><span>seconds</span></div>
+        </div>
+        <p class="count-note">until we gather</p>
+      </article>
+    </section>
+
+    <!-- ============ EVENTS ============ -->
+    <section class="scene">
+      <h2 class="note reveal">where &amp; when<svg viewBox="0 0 160 14" aria-hidden="true"><path pathLength="1" d="M3 6 C 50 12, 100 2, 157 8" /></svg></h2>
+      <div class="enclosures" id="events"></div>
+    </section>
+
+    <!-- ============ GALLERY ============ -->
+    <section class="scene" id="gallerySection">
+      <h2 class="note reveal">little things we love<svg viewBox="0 0 160 14" aria-hidden="true"><path pathLength="1" d="M3 8 C 40 2, 110 13, 157 4" /></svg></h2>
+      <div class="polaroids" id="gallery"></div>
+    </section>
+
+    <!-- ============ MAP ============ -->
+    <section class="scene">
+      <h2 class="note reveal">finding your way<svg viewBox="0 0 160 14" aria-hidden="true"><path pathLength="1" d="M3 5 C 60 12, 100 3, 157 9" /></svg></h2>
+      <figure class="map-card reveal" style="--r:-1.4deg">
+        <span class="tape t1"></span><span class="tape t2"></span>
+        <iframe id="mapFrame" loading="lazy" title="Venue map" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <figcaption>
+          <span id="mapNote"></span>
+          <a id="mapBtn" class="ink-link" target="_blank" rel="noopener">open in Google Maps &rarr;</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ RSVP (shown only when a WhatsApp number is set) ============ -->
+    <section class="scene" id="rsvpSection">
+      <h2 class="note reveal">kindly reply<svg viewBox="0 0 160 14" aria-hidden="true"><path pathLength="1" d="M3 9 C 40 3, 90 12, 157 5" /></svg></h2>
+      <article class="card rsvp-card reveal" style="--r:.8deg">
+        <p class="rsvp-deadline" id="rsvpDeadline"></p>
+        <form id="rsvpForm" class="rsvp-form">
+          <label>Your name<input name="name" required autocomplete="name" /></label>
+          <label>Guests
+            <select name="count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>
+          </label>
+          <label class="radio"><input type="radio" name="attend" value="Joyfully attending" checked /> Joyfully attending</label>
+          <label class="radio"><input type="radio" name="attend" value="Will be with you in prayer" /> With you in prayer</label>
+          <label>A blessing for the couple<textarea name="msg" rows="3"></textarea></label>
+          <button class="seal-btn" type="submit">send</button>
+        </form>
+        <div class="contacts" id="contacts"></div>
+      </article>
+    </section>
+
+    <!-- ============ CLOSING ============ -->
+    <footer class="scene closing">
+      <div class="sprig foot draw" id="sprigFoot" aria-hidden="true"></div>
+      <p class="closing-note reveal" id="closing"></p>
+      <p class="signature write" id="signature"></p>
+      <div class="closing-actions reveal">
+        <a class="ink-link" id="liveBtn" target="_blank" rel="noopener" hidden>watch live &rarr;</a>
+        <button class="seal-btn" id="shareBtn" type="button">share</button>
+      </div>
+      <p class="credits" id="credits"></p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
