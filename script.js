@@ -25,7 +25,7 @@
     const bz = (t) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]); };
     const tg = (t) => { const u = 1 - t; return [0, 1].map((k) => 3 * u * u * (P[1][k] - P[0][k]) + 6 * u * t * (P[2][k] - P[1][k]) + 3 * t * t * (P[3][k] - P[2][k])); };
     const parts = [];
-    const add = (cls, d, dur, delay) => parts.push(`<path class="${cls}" pathLength="1" style="--d:${delay.toFixed(2)}s;--t:${dur}s" d="${d}"/>`);
+    const add = (cls, d, dur, delay) => parts.push(`<path class="${cls}" pathLength="1" style="--d:${(delay * 0.55).toFixed(2)}s;--t:${(dur * 0.7).toFixed(2)}s" d="${d}"/>`);
     const along = (o, dir, per, a, b) => [o[0] + dir[0] * a + per[0] * b, o[1] + dir[1] * a + per[1] * b];
 
     add("st", `M${pt(P[0])} C${pt(P[1])} ${pt(P[2])} ${pt(P[3])}`, 2.2, 0);
@@ -53,7 +53,7 @@
         const dir = [Math.cos(a), Math.sin(a)], per = [-dir[1], dir[0]];
         add("pt", `M${pt(c)} Q${pt(along(c, dir, per, len * 0.75, wd))} ${pt(along(c, dir, per, len, 0))} Q${pt(along(c, dir, per, len * 0.75, -wd))} ${pt(c)}Z`, 0.8, delay + k * 0.08);
       }
-      parts.push(`<circle class="ct" pathLength="1" style="--d:${(delay + 0.5).toFixed(2)}s;--t:.6s" cx="${f(c[0])}" cy="${f(c[1])}" r="1.8"/>`);
+      parts.push(`<circle class="ct" pathLength="1" style="--d:${((delay + 0.5) * 0.55).toFixed(2)}s;--t:.45s" cx="${f(c[0])}" cy="${f(c[1])}" r="1.8"/>`);
     };
     const bud = (c, ang, delay) => {
       const dir = [Math.cos(ang), Math.sin(ang)], per = [-dir[1], dir[0]];
@@ -147,7 +147,7 @@
   const marked = {};
   D.events.forEach((e) => { const [y, m, d] = ymd(new Date(e.start)); if (y === Y && m === M) marked[d] = e; });
   const R = rng(99);
-  const ring = () => `<svg class="draw" viewBox="0 0 60 54" aria-hidden="true" style="transform:rotate(${Math.round((R() - 0.5) * 40)}deg)"><path pathLength="1" style="--d:.8s;--t:1s" d="M12 15 C 22 2, 50 4, 54 22 C 58 40, 36 52, 20 46 C 6 41, 3 23, 17 11 C 22 7, 28 6, 32 6.5"/></svg>`;
+  const ring = () => `<svg class="draw" viewBox="0 0 60 54" aria-hidden="true" style="transform:rotate(${Math.round((R() - 0.5) * 40)}deg)"><path pathLength="1" style="--d:.25s;--t:.8s" d="M12 15 C 22 2, 50 4, 54 22 C 58 40, 36 52, 20 46 C 6 41, 3 23, 17 11 C 22 7, 28 6, 32 6.5"/></svg>`;
   let cal = ["S", "M", "T", "W", "T", "F", "S"].map((w) => `<span class="wd">${w}</span>`).join("");
   cal += "<span></span>".repeat(firstDow);
   for (let d = 1; d <= days; d++) cal += marked[d] ? `<span class="d mark">${d}${ring()}</span>` : `<span class="d">${d}</span>`;
@@ -211,12 +211,26 @@
     a.click();
   });
 
+  /* ---------- torn paper edges ---------- */
+  function deckle(seed) {
+    const r = rng(seed);
+    let j = 1.5;
+    const walk = () => (j = Math.min(3.4, Math.max(0, j + (r() - 0.5) * 1.6))).toFixed(1);
+    const pts = [];
+    for (let x = 0; x <= 100; x += 1.25) pts.push(`${x}% ${walk()}px`);
+    for (let y = 0; y <= 100; y += 1.25) pts.push(`calc(100% - ${walk()}px) ${y}%`);
+    for (let x = 100; x >= 0; x -= 1.25) pts.push(`${x}% calc(100% - ${walk()}px)`);
+    for (let y = 100; y >= 0; y -= 1.25) pts.push(`${walk()}px ${y}%`);
+    return `polygon(${pts.join(",")})`;
+  }
+  $$(".card, .env-card").forEach((el, i) => el.style.setProperty("--edge", deckle(41 + i * 13)));
+
   /* ---------- polaroids ---------- */
   const gal = (D.gallery || []).map((g) => (typeof g === "string" ? { src: g, caption: "" } : g));
   if (gal.length) {
     const rot = [-5, 3.5, -2, 5, -4, 2.5];
     $("#gallery").innerHTML = gal.map((g, i) => `
-      <figure class="polaroid" style="--r:${rot[i % rot.length]}deg;--dl:${(i * 0.15).toFixed(2)}s">
+      <figure class="polaroid" style="--r:${rot[i % rot.length]}deg;--dl:${(i * 0.1).toFixed(2)}s">
         <span class="tape" style="--tr:${i % 2 ? 6 : -5}deg"></span>
         <img src="${esc(g.src)}" alt="${esc(g.caption)}" loading="lazy">
         <figcaption>${esc(g.caption)}</figcaption>
@@ -272,39 +286,40 @@
   function startPetals() {
     if (reduced) return;
     const cv = $("#petals"), ctx = cv.getContext("2d");
-    let W, H, dpr;
-    const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
+    const sprite = document.createElement("canvas");
+    sprite.width = 40; sprite.height = 20;
+    const sc = sprite.getContext("2d");
+    const g = sc.createLinearGradient(0, 0, 40, 0);
+    g.addColorStop(0, "rgba(255,253,246,.95)"); g.addColorStop(1, "rgba(234,223,200,.9)");
+    sc.fillStyle = g;
+    sc.beginPath(); sc.moveTo(1, 10); sc.quadraticCurveTo(20, -1, 39, 10); sc.quadraticCurveTo(20, 21, 1, 10); sc.fill();
+    let W, H;
+    const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
     size(); addEventListener("resize", size);
-    const n = innerWidth < 640 ? 12 : 22;
+    const n = Math.round(Math.min(22, Math.max(9, (innerWidth * innerHeight) / 52000)));
     const mk = (top) => ({
-      x: Math.random() * W, y: top ? -20 * dpr : Math.random() * H,
-      r: (5 + Math.random() * 5) * dpr, vy: (0.25 + Math.random() * 0.45) * dpr,
-      sway: Math.random() * Math.PI * 2, sw: 0.006 + Math.random() * 0.01,
-      rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.02,
-      flip: Math.random() * Math.PI * 2, vf: 0.01 + Math.random() * 0.02,
+      x: Math.random() * W, y: top ? -20 : Math.random() * H,
+      s: 0.28 + Math.random() * 0.28, vy: 0.3 + Math.random() * 0.45,
+      sway: Math.random() * 6.28, sw: 0.006 + Math.random() * 0.01,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.02,
+      flip: Math.random() * 6.28, vf: 0.01 + Math.random() * 0.02,
     });
     const ps = Array.from({ length: n }, () => mk(false));
     const draw = () => {
       ctx.clearRect(0, 0, W, H);
       for (const p of ps) {
         p.sway += p.sw; p.rot += p.vr; p.flip += p.vf;
-        p.y += p.vy; p.x += Math.sin(p.sway) * 0.5 * dpr;
-        if (p.y > H + 30) Object.assign(p, mk(true));
-        ctx.save();
-        ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(p.flip)));
-        const g = ctx.createLinearGradient(-p.r, 0, p.r, 0);
-        g.addColorStop(0, "rgba(255,253,246,.95)"); g.addColorStop(1, "rgba(236,226,206,.9)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.moveTo(-p.r, 0);
-        ctx.quadraticCurveTo(0, -p.r * 0.55, p.r, 0);
-        ctx.quadraticCurveTo(0, p.r * 0.55, -p.r, 0);
-        ctx.fill();
-        ctx.restore();
+        p.y += p.vy; p.x += Math.sin(p.sway) * 0.5;
+        if (p.y > H + 20) Object.assign(p, mk(true));
+        const fy = 0.35 + 0.65 * Math.abs(Math.cos(p.flip));
+        const c = Math.cos(p.rot) * p.s, s = Math.sin(p.rot) * p.s;
+        ctx.setTransform(c, s, -s * fy, c * fy, p.x, p.y);
+        ctx.drawImage(sprite, -20, -10);
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       requestAnimationFrame(draw);
     };
-    draw();
+    requestAnimationFrame(draw);
   }
 
   /* ---------- scroll reveals ---------- */
@@ -315,27 +330,62 @@
     if (el.classList.contains("draw")) el.classList.add("drawn");
     el.querySelectorAll(".draw").forEach((d) => d.classList.add("drawn"));
     io.unobserve(el);
-  }), { threshold: 0.2 });
+  }), { threshold: 0.08, rootMargin: "0px 0px -4% 0px" });
   const observeAll = () => $$(".reveal, .polaroid, .signature, #sprigFoot").forEach((el) => io.observe(el));
+
+  /* ---------- smooth scrolling ---------- */
+  // Mouse wheel / trackpad on computers glides with easing; phones keep their own native momentum scroll.
+  let glideTo = (y) => scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
+  if (!reduced && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    let target = scrollY, current = scrollY, running = false;
+    const maxY = () => document.documentElement.scrollHeight - innerHeight;
+    const step = () => {
+      current += (target - current) * 0.11;
+      if (Math.abs(target - current) < 0.5) current = target;
+      scrollTo(0, current);
+      if (current !== target) requestAnimationFrame(step); else running = false;
+    };
+    const go = (y) => {
+      target = Math.max(0, Math.min(maxY(), y));
+      if (!running) { running = true; current = scrollY; requestAnimationFrame(step); }
+    };
+    addEventListener("wheel", (e) => {
+      if (e.ctrlKey || document.body.classList.contains("locked") || e.target.closest("iframe, textarea, select")) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+      go((running ? target : scrollY) + e.deltaY * unit);
+    }, { passive: false });
+    addEventListener("scroll", () => { if (!running) target = current = scrollY; }, { passive: true });
+    glideTo = go;
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const el = document.querySelector(a.getAttribute("href"));
+    if (!el) return;
+    e.preventDefault();
+    glideTo(el.getBoundingClientRect().top + scrollY - 20);
+  });
 
   /* ---------- open the envelope ---------- */
   const intro = $("#intro");
+  const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]);
   const finish = () => {
     intro.classList.add("leave");
     document.body.classList.remove("locked");
     document.body.classList.add("opened");
     startPetals();
-    setTimeout(() => $$(".hero .draw").forEach((d) => d.classList.add("drawn")), 900);
-    setTimeout(observeAll, 600);
-    setTimeout(() => intro.remove(), 1200);
+    setTimeout(() => $$(".hero .draw").forEach((d) => d.classList.add("drawn")), 250);
+    setTimeout(observeAll, 300);
+    setTimeout(() => intro.remove(), 800);
   };
   const open = () => {
     if (intro.classList.contains("cracked")) return;
     intro.classList.add("cracked");
     if (D.music) audio.play().catch(() => {});
-    setTimeout(() => intro.classList.add("flap-open"), 350);
-    setTimeout(() => intro.classList.add("card-out"), 1150);
-    setTimeout(finish, 2400);
+    setTimeout(() => intro.classList.add("flap-open"), 220);
+    setTimeout(() => intro.classList.add("card-out"), 700);
+    setTimeout(() => fontsReady.then(finish), 1450);
   };
   $("#openBtn").addEventListener("click", open);
   $("#envelope").addEventListener("click", open);
